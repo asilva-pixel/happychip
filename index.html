@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmación · Happy Chip × Apprecio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Montserrat', Arial, sans-serif;
+      background-color: #FFE6E8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(250,52,94,0.12);
+      width: 100%;
+      max-width: 520px;
+      overflow: hidden;
+    }
+    .header {
+      background: #FA345E;
+      padding: 32px 40px 36px;
+      text-align: center;
+    }
+    .header .sup {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 8px;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .body { padding: 36px 40px; }
+    .event-info {
+      background: #FFE6E8;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+    }
+    .event-row {
+      padding: 10px 0;
+      border-bottom: 1px solid #FAD0D6;
+    }
+    .event-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .event-row:first-child { padding-top: 0; }
+    .event-label {
+      font-size: 11px;
+      letter-spacing: 1px;
+      font-weight: 600;
+      color: #FA345E;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .event-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1B1B1B;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    #screen-login .intro {
+      font-size: 15px;
+      line-height: 24px;
+      color: #333;
+      margin-bottom: 24px;
+    }
+    .btn-google {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 14px 20px;
+      background: #fff;
+      border: 2px solid #FA345E;
+      border-radius: 40px;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #FA345E;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-google:hover { background: #FA345E; color: #fff; }
+    .note-domain {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #888;
+      text-align: center;
+    }
+
+    #screen-confirm .greeting {
+      font-size: 16px;
+      line-height: 25px;
+      color: #1B1B1B;
+      margin-bottom: 24px;
+    }
+    #screen-confirm .greeting strong { color: #FA345E; }
+    .question {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1B1B1B;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .btn-row { display: flex; gap: 12px; }
+    .btn-yes, .btn-no {
+      flex: 1;
+      padding: 16px 10px;
+      border-radius: 40px;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-yes { background: #FA345E; color: #fff; }
+    .btn-no { background: #F2EFFC; color: #5A4FA3; }
+    .btn-yes:hover, .btn-no:hover { opacity: 0.88; transform: scale(0.98); }
+    .btn-yes:disabled, .btn-no:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #screen-thanks { text-align: center; padding: 8px 0; }
+    .big-icon {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 30px;
+    }
+    .big-icon.yes { background: #FFE6E8; }
+    .big-icon.no  { background: #F2EFFC; }
+    #screen-thanks h2 { font-size: 22px; font-weight: 700; color: #1B1B1B; margin-bottom: 10px; }
+    #screen-thanks p  { font-size: 15px; line-height: 23px; color: #444; }
+
+    #screen-error { text-align: center; padding: 8px 0; }
+    #screen-error p { font-size: 15px; color: #FA345E; margin-bottom: 16px; }
+    .btn-retry {
+      padding: 12px 28px;
+      background: #FA345E; color: #fff;
+      border: none; border-radius: 40px;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+
+    .footer-brand {
+      background: #FA345E;
+      padding: 20px 40px 28px;
+      text-align: center;
+    }
+    .footer-brand .name { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .footer-brand .tagline { font-size: 13px; color: #FFD2DA; }
+
+    .loading {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; padding: 12px 0;
+      font-size: 14px; color: #888;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid #FAD0D6;
+      border-top-color: #FA345E;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 480px) {
+      .body { padding: 28px 24px; }
+      .header { padding: 28px 24px 32px; }
+      .header h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <p class="sup">Tenemos algo que celebrar</p>
+    <h1>Happy Chip &times; Apprecio</h1>
+  </div>
+
+  <div class="body">
+    <div class="event-info">
+      <div class="event-row">
+        <div class="event-label">Día</div>
+        <div class="event-value">Jueves 25 de junio</div>
+      </div>
+      <div class="event-row">
+        <div class="event-label">Hora</div>
+        <div class="event-value">A partir de las 17:00 hrs</div>
+      </div>
+      <div class="event-row">
+        <div class="event-label">Lugar</div>
+        <div class="event-value">Oficina de Apprecio</div>
+      </div>
+    </div>
+
+    <div id="screen-login" class="screen active">
+      <p class="intro">Para registrar tu confirmación, ingresa con tu cuenta corporativa de Google <strong>(@apprecio.com)</strong>.</p>
+      <button class="btn-google" id="btn-login">
+        <svg width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-3.59-13.46-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Ingresar con Google
+      </button>
+      <p class="note-domain">Solo se aceptan cuentas @apprecio.com</p>
+    </div>
+
+    <div id="screen-confirm" class="screen">
+      <p class="greeting">Hola, <strong id="user-name">Colaborador</strong> 👋<br>
+      ¿Nos acompañas en el asado de lanzamiento del podcast?</p>
+      <p class="question">¿Asistirás al evento?</p>
+      <div class="btn-row">
+        <button class="btn-yes" id="btn-yes">✓ &nbsp;Sí, voy</button>
+        <button class="btn-no" id="btn-no">✗ &nbsp;No puedo</button>
+      </div>
+      <div id="saving" class="loading" style="display:none;">
+        <div class="spinner"></div>
+        <span>Guardando tu respuesta…</span>
+      </div>
+    </div>
+
+    <div id="screen-thanks" class="screen">
+      <div class="big-icon" id="thanks-icon"></div>
+      <h2 id="thanks-title"></h2>
+      <p id="thanks-msg"></p>
+    </div>
+
+    <div id="screen-error" class="screen">
+      <p id="error-msg">Hubo un problema al guardar tu respuesta. Por favor intenta de nuevo.</p>
+      <button class="btn-retry" onclick="showScreen('confirm')">Reintentar</button>
+    </div>
+  </div>
+
+  <div class="footer-brand">
+    <div class="name">Apprecio</div>
+    <div class="tagline">Creamos culturas de aprecio.</div>
+  </div>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+  const CONFIG = {
+    GOOGLE_CLIENT_ID: '589779415783-vomns28ralb0efttkj5no91ggo7rtoj3.apps.googleusercontent.com',
+    N8N_WEBHOOK_URL:  'https://n8n.openip.cl/webhook/rsvp-apprecio',
+    ALLOWED_DOMAIN:   'apprecio.com'
+  };
+
+  let currentUser = null;
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+  }
+
+  function initGoogleSignIn() {
+    if (typeof google === 'undefined') { setTimeout(initGoogleSignIn, 300); return; }
+    google.accounts.id.initialize({
+      client_id: CONFIG.GOOGLE_CLIENT_ID,
+      callback: handleCredentialResponse,
+      hosted_domain: CONFIG.ALLOWED_DOMAIN
+    });
+  }
+
+  document.getElementById('btn-login').addEventListener('click', () => {
+    if (typeof google === 'undefined') { alert('Cargando Google Sign-In, intenta en un momento.'); return; }
+    google.accounts.id.prompt((notification) => {
+      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+        google.accounts.id.prompt();
+      }
+    });
+  });
+
+  function parseJwt(token) {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(base64));
+  }
+
+  function handleCredentialResponse(response) {
+    const payload = parseJwt(response.credential);
+    const email = payload.email || '';
+    const domain = email.split('@')[1];
+    if (domain !== CONFIG.ALLOWED_DOMAIN) {
+      alert('Este formulario es solo para cuentas @' + CONFIG.ALLOWED_DOMAIN + '.\nIngresaste con: ' + email);
+      return;
+    }
+    currentUser = {
+      email: email,
+      name: payload.name || email.split('@')[0]
+    };
+    document.getElementById('user-name').textContent = currentUser.name.split(' ')[0];
+    showScreen('confirm');
+  }
+
+  async function submitRSVP(attending) {
+    document.getElementById('btn-yes').disabled = true;
+    document.getElementById('btn-no').disabled = true;
+    document.getElementById('saving').style.display = 'flex';
+    try {
+      const res = await fetch(CONFIG.N8N_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email:     currentUser.email,
+          name:      currentUser.name,
+          attending: attending,
+          timestamp: new Date().toISOString(),
+          event:     'Happy Chip x Apprecio - 25 junio 2025'
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const icon = document.getElementById('thanks-icon');
+      if (attending) {
+        icon.textContent = '🎉';
+        icon.className = 'big-icon yes';
+        document.getElementById('thanks-title').textContent = '¡Nos vemos el jueves!';
+        document.getElementById('thanks-msg').textContent = 'Quedó registrado tu sí. Te esperamos el 25 de junio a partir de las 17:00 hrs en la oficina de Apprecio.';
+      } else {
+        icon.textContent = '👋';
+        icon.className = 'big-icon no';
+        document.getElementById('thanks-title').textContent = 'Entendido, gracias por avisarnos';
+        document.getElementById('thanks-msg').textContent = 'Quedó registrado que no podrás asistir. ¡Habrá más momentos para celebrar juntos!';
+      }
+      showScreen('thanks');
+    } catch (err) {
+      document.getElementById('error-msg').textContent = 'Hubo un problema al guardar tu respuesta (' + err.message + '). Por favor intenta de nuevo.';
+      showScreen('error');
+    }
+  }
+
+  document.getElementById('btn-yes').addEventListener('click', () => submitRSVP(true));
+  document.getElementById('btn-no').addEventListener('click', () => submitRSVP(false));
+  initGoogleSignIn();
+</script>
+</body>
+</html>
