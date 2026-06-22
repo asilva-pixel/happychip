@@ -208,7 +208,7 @@
     </div>
 
     <div id="screen-login" class="screen active">
-      <p class="intro">Para registrar tu confirmación, ingresa con tu cuenta corporativa de Google <strong>(@apprecio.com)</strong>.</p>
+      <p class="intro">Para registrar tu confirmación, ingresa con tu cuenta corporativa de Google <strong>(@apprecio.com o @dcanje.com)</strong>.</p>
       <button class="btn-google" id="btn-login">
         <svg width="20" height="20" viewBox="0 0 48 48">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/>
@@ -218,7 +218,7 @@
         </svg>
         Ingresar con Google
       </button>
-      <p class="note-domain">Solo se aceptan cuentas @apprecio.com</p>
+      <p class="note-domain">Solo se aceptan cuentas @apprecio.com y @dcanje.com</p>
     </div>
 
     <div id="screen-confirm" class="screen">
@@ -258,7 +258,7 @@
   const CONFIG = {
     GOOGLE_CLIENT_ID: '589779415783-vomns28ralb0efttkj5no91ggo7rtoj3.apps.googleusercontent.com',
     N8N_WEBHOOK_URL:  'https://n8n.openip.cl/webhook/rsvp-apprecio',
-    ALLOWED_DOMAIN:   'apprecio.com'
+    ALLOWED_DOMAINS:  ['apprecio.com', 'dcanje.com']
   };
 
   let currentUser = null;
@@ -272,8 +272,7 @@
     if (typeof google === 'undefined') { setTimeout(initGoogleSignIn, 300); return; }
     google.accounts.id.initialize({
       client_id: CONFIG.GOOGLE_CLIENT_ID,
-      callback: handleCredentialResponse,
-      hosted_domain: CONFIG.ALLOWED_DOMAIN
+      callback: handleCredentialResponse
     });
   }
 
@@ -295,8 +294,8 @@
     const payload = parseJwt(response.credential);
     const email = payload.email || '';
     const domain = email.split('@')[1];
-    if (domain !== CONFIG.ALLOWED_DOMAIN) {
-      alert('Este formulario es solo para cuentas @' + CONFIG.ALLOWED_DOMAIN + '.\nIngresaste con: ' + email);
+    if (!CONFIG.ALLOWED_DOMAINS.includes(domain)) {
+      alert('Este formulario es solo para cuentas @apprecio.com o @dcanje.com.\nIngresaste con: ' + email);
       return;
     }
     currentUser = {
